@@ -12,7 +12,9 @@ FROM dependencies AS builder
 COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
 RUN npm run build \
-    && npm prune --omit=dev
+    && npm prune --omit=dev --no-audit \
+    && npm uninstall prisma --no-save --ignore-scripts --no-audit \
+    && test ! -d node_modules/prisma
 
 FROM dependencies AS migrator
 CMD ["npm", "run", "db:deploy"]
