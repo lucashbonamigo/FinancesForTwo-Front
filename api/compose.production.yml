@@ -1,0 +1,49 @@
+name: finances-for-two
+
+services:
+  api:
+    image: finances-for-two-api:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: finances-for-two-api
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3333:3333"
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    cpus: 0.75
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3333/api/v1/health/ready').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  migrate:
+    image: finances-for-two-migrator:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrator
+    env_file:
+      - .env
+    profiles:
+      - tools
+    security_opt:
+      - no-new-privileges:true

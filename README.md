@@ -42,7 +42,6 @@ Aplicação Web moderna, responsiva e pronta para produção construída em **Re
 
 ### 2. Instalar dependências
 ```bash
-cd web
 npm install
 ```
 
@@ -56,4 +55,20 @@ Abra no navegador em [http://localhost:3000](http://localhost:3000).
 ```bash
 npm run build
 ```
-Os arquivos otimizados serão gerados na pasta `web/dist/`, prontos para deploy no Vercel, Netlify, Cloud Run ou qualquer servidor estático.
+Os arquivos otimizados serão gerados na pasta `dist/`, prontos para deploy no Vercel, Netlify, Cloud Run ou qualquer servidor estático.
+
+---
+
+## API
+
+A API fica em [`api/`](./api) e usa Node.js, Express, TypeScript, Prisma, MySQL e autenticação JWT.
+
+```bash
+cd api
+npm ci
+cp .env.example .env
+npm run db:deploy
+npm run dev
+```
+
+Consulte [`api/README.md`](./api/README.md) para configuração do MySQL, segurança, deploy e lista completa de endpoints. A documentação Swagger fica em `http://localhost:3333/docs` durante o desenvolvimento.

@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  MEMBER
+}
+
+enum Partner {
+  LUCAS
+  STEFANI
+  CONJUNTO
+}
+
+enum DebitResponsible {
+  LUCAS
+  STEFANI
+  AMBOS
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
+}
+
+enum MovementSource {
+  OPENING_BALANCE
+  MANUAL_ADJUSTMENT
+  INCOME
+  GOAL_CONTRIBUTION
+  DEBT_PAYMENT
+  BILL
+  TRANSACTION
+}
+
+model Household {
+  id                  String                 @id @default(uuid()) @db.Char(36)
+  name                String                 @default("Finanças a Dois") @db.VarChar(120)
+  partner1Name        String                 @default("Lucas") @db.VarChar(80)
+  partner1AvatarColor String                 @default("#1976D2") @db.Char(7)
+  partner1Balance     Decimal                @default(0) @db.Decimal(15, 2)
+  partner2Name        String                 @default("Stefani") @db.VarChar(80)
+  partner2AvatarColor String                 @default("#D81B60") @db.Char(7)
+  partner2Balance     Decimal                @default(0) @db.Decimal(15, 2)
+  monthReference      String                 @db.Char(7)
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  users               User[]
+  invitations         Invitation[]
+  incomes             Income[]
+  goals               Goal[]
+  goalContributions   GoalContribution[]
+  debts               DebtPlan[]
+  debtPayments        DebtPayment[]
+  bills               Bill[]
+  transactions        FinancialTransaction[]
+  balanceMovements    BalanceMovement[]
+
+  @@map("households")
+}
+
+model User {
+  id                  String            @id @default(uuid()) @db.Char(36)
+  householdId         String            @db.Char(36)
+  name                String            @db.VarChar(120)
+  email               String            @unique @db.VarChar(191)
+  passwordHash        String            @db.VarChar(255)
+  role                UserRole          @default(MEMBER)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  household           Household         @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  refreshSessions     RefreshSession[]
+  invitationsCreated  Invitation[]      @relation("InvitationCreator")
+  balanceMovements    BalanceMovement[] @relation("MovementActor")
+
+  @@index([householdId])
+  @@map("users")
+}
+
+model RefreshSession {
+  id         String    @id @default(uuid()) @db.Char(36)
+  userId     String    @db.Char(36)
+  tokenHash  String    @unique @db.Char(64)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("refresh_sessions")
+}
+
+model Invitation {
+  id          String    @id @default(uuid()) @db.Char(36)
+  householdId String    @db.Char(36)
+  createdById String?   @db.Char(36)
+  email       String?   @db.VarChar(191)
+  tokenHash   String    @unique @db.Char(64)
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdBy   User?     @relation("InvitationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([householdId, acceptedAt, expiresAt])
+  @@map("invitations")
+}
+
+model Income {
+  id          String    @id @default(uuid()) @db.Char(36)
+  householdId String    @db.Char(36)
+  description String    @db.VarChar(180)
+  amount      Decimal   @db.Decimal(15, 2)
+  date        DateTime  @db.Date
+  month       String    @db.Char(7)
+  recipient   Partner
+  category    String?   @db.VarChar(60)
+  notes       String?   @db.Text
+  isReceived  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, month])
+  @@index([householdId, recipient])
+  @@map("incomes")
+}
+
+model Goal {
+  id                  String             @id @default(uuid()) @db.Char(36)
+  householdId         String             @db.Char(36)
+  title               String             @db.VarChar(180)
+  category            String             @db.VarChar(60)
+  targetAmount        Decimal            @db.Decimal(15, 2)
+  currentAmount       Decimal            @default(0) @db.Decimal(15, 2)
+  targetDate          String             @db.VarChar(50)
+  monthlyAmount       Decimal?           @db.Decimal(15, 2)
+  debitResponsible    DebitResponsible?
+  lucasAmount         Decimal?           @db.Decimal(15, 2)
+  stefaniAmount       Decimal?           @db.Decimal(15, 2)
+  isAutomatic         Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  household           Household          @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  contributions       GoalContribution[]
+
+  @@index([householdId])
+  @@map("goals")
+}
+
+model GoalContribution {
+  id             String    @id @default(uuid()) @db.Char(36)
+  goalId         String    @db.Char(36)
+  householdId    String    @db.Char(36)
+  contributor    Partner
+  amount         Decimal   @db.Decimal(15, 2)
+  lucasAmount    Decimal?  @db.Decimal(15, 2)
+  stefaniAmount  Decimal?  @db.Decimal(15, 2)
+  date           DateTime  @db.Date
+  isAutomatic    Boolean   @default(false)
+  referenceMonth String?   @db.Char(7)
+  createdAt      DateTime  @default(now())
+  goal           Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  household      Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, referenceMonth])
+  @@index([householdId, date])
+  @@index([goalId, date])
+  @@map("goal_contributions")
+}
+
+model DebtPlan {
+  id                String        @id @default(uuid()) @db.Char(36)
+  householdId       String        @db.Char(36)
+  title             String        @db.VarChar(180)
+  totalAmount       Decimal       @db.Decimal(15, 2)
+  totalInstallments Int
+  installmentAmount Decimal       @db.Decimal(15, 2)
+  paidInstallments  Int           @default(0)
+  startMonth        String        @db.Char(7)
+  category          String        @db.VarChar(60)
+  responsible       Partner
+  notes             String?       @db.Text
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  household         Household     @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  payments          DebtPayment[]
+
+  @@index([householdId, startMonth])
+  @@map("debt_plans")
+}
+
+model DebtPayment {
+  id                String    @id @default(uuid()) @db.Char(36)
+  debtPlanId        String    @db.Char(36)
+  householdId       String    @db.Char(36)
+  installmentNumber Int
+  amount            Decimal   @db.Decimal(15, 2)
+  paidAt            DateTime  @db.Date
+  createdAt         DateTime  @default(now())
+  debtPlan          DebtPlan  @relation(fields: [debtPlanId], references: [id], onDelete: Cascade)
+  household         Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@unique([debtPlanId, installmentNumber])
+  @@index([householdId, paidAt])
+  @@map("debt_payments")
+}
+
+model Bill {
+  id          String    @id @default(uuid()) @db.Char(36)
+  householdId String    @db.Char(36)
+  title       String    @db.VarChar(180)
+  category    String    @db.VarChar(60)
+  amount      Decimal   @db.Decimal(15, 2)
+  dueDate     DateTime  @db.Date
+  month       String    @db.Char(7)
+  responsible Partner
+  isPaid      Boolean   @default(false)
+  paidAt      DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, month])
+  @@index([householdId, isPaid, dueDate])
+  @@map("bills")
+}
+
+model FinancialTransaction {
+  id          String          @id @default(uuid()) @db.Char(36)
+  householdId String          @db.Char(36)
+  title       String          @db.VarChar(180)
+  amount      Decimal         @db.Decimal(15, 2)
+  category    String          @db.VarChar(60)
+  type        TransactionType
+  paidBy      Partner
+  date        DateTime        @db.Date
+  month       String          @db.Char(7)
+  notes       String?         @db.Text
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  household   Household       @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, month])
+  @@index([householdId, type])
+  @@map("financial_transactions")
+}
+
+model BalanceMovement {
+  id          String         @id @default(uuid()) @db.Char(36)
+  householdId String         @db.Char(36)
+  actorId     String?        @db.Char(36)
+  source      MovementSource
+  sourceId    String         @db.Char(36)
+  description String         @db.VarChar(255)
+  lucasDelta  Decimal        @db.Decimal(15, 2)
+  stefaniDelta Decimal       @db.Decimal(15, 2)
+  createdAt   DateTime       @default(now())
+  household   Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  actor       User?          @relation("MovementActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([householdId, createdAt])
+  @@index([source, sourceId])
+  @@map("balance_movements")
+}
