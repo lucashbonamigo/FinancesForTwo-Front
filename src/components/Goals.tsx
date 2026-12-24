@@ -45,7 +45,7 @@ export const Goals: React.FC<GoalsProps> = ({
   const [newCategory, setNewCategory] = useState<GoalCategory>('Casamento');
   const [newTargetAmount, setNewTargetAmount] = useState('');
   const [newInitialAmount, setNewInitialAmount] = useState('');
-  const [newTargetDate, setNewTargetDate] = useState('Dezembro/2026');
+  const [newTargetDate, setNewTargetDate] = useState(`Dezembro/${new Date().getFullYear() + 1}`);
 
   // Configurações de Aporte Mensal
   const [monthlyAmount, setMonthlyAmount] = useState('');
@@ -111,7 +111,7 @@ export const Goals: React.FC<GoalsProps> = ({
       category: newCategory,
       targetAmount: cleanTarget,
       currentAmount: cleanInitial,
-      targetDate: newTargetDate.trim() || '2027',
+      targetDate: newTargetDate.trim() || String(new Date().getFullYear() + 1),
       debitConfig,
       initialContribution: cleanInitial > 0 ? cleanInitial : undefined,
       contributor: 'CONJUNTO',

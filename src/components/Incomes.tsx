@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { IncomeItem, Partner, Category } from '../types/finance';
-import { CATEGORIES_LIST } from '../data/mockFinanceData';
+import { CATEGORIES_LIST } from '../data/categories';
 import { formatMonthLabel } from '../data/dateUtils';
 import {
   TrendingUp,

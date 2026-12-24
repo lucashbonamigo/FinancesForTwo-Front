@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Transaction, Category, Partner } from '../types/finance';
-import { CATEGORIES_LIST } from '../data/mockFinanceData';
+import { CATEGORIES_LIST } from '../data/categories';
 import {
   Search,
   Filter,

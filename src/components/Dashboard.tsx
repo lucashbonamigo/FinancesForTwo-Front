@@ -8,7 +8,6 @@ import {
   Transaction,
 } from '../types/finance';
 import { formatMonthLabel, diffInMonths, addMonths } from '../data/dateUtils';
-import { financialTimelineData } from '../data/mockFinanceData';
 import {
   TrendingUp,
   TrendingDown,
@@ -68,7 +67,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onPayDebtInstallment,
   onNavigateTab,
   onSelectMonth,
-  timelineData = financialTimelineData,
+  timelineData = [],
   partner1Name = couple.partner1.name,
   partner2Name = couple.partner2.name,
 }) => {
@@ -468,7 +467,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <ResponsiveContainer width="100%" height="100%">
             {chartType === 'bars' ? (
               <BarChart
-                data={financialTimelineData}
+                data={timelineData}
                 margin={{ top: 10, right: 10, left: 0, bottom: 25 }}
               >
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
@@ -507,7 +506,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </BarChart>
             ) : (
               <AreaChart
-                data={financialTimelineData}
+                data={timelineData}
                 margin={{ top: 10, right: 10, left: 0, bottom: 25 }}
               >
                 <defs>

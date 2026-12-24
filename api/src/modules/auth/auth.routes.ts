@@ -49,7 +49,7 @@ function setRefreshCookie(res: Response, token: string): void {
   res.cookie(refreshCookieName, token, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
+    sameSite: env.COOKIE_SAMESITE,
     path: '/api/v1/auth',
     maxAge: env.REFRESH_TOKEN_TTL_SECONDS * 1000,
   });
@@ -59,7 +59,7 @@ function clearRefreshCookie(res: Response): void {
   res.clearCookie(refreshCookieName, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
+    sameSite: env.COOKIE_SAMESITE,
     path: '/api/v1/auth',
   });
 }

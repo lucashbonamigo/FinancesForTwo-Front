@@ -22,6 +22,7 @@ interface NavbarProps {
   selectedMonth: string;
   onSelectMonth: (month: string) => void;
   onOpenNewIncome: () => void;
+  accountSlot?: React.ReactNode;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -31,6 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   selectedMonth,
   onSelectMonth,
   onOpenNewIncome,
+  accountSlot,
 }) => {
   const formatBRL = (val: number) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
@@ -169,6 +171,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               <PlusCircle className="w-4 h-4" />
               <span className="hidden sm:inline">+ Entrada</span>
             </button>
+
+            {accountSlot}
           </div>
         </div>
 

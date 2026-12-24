@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DebtPlan, UpcomingBill, Category, Partner } from '../types/finance';
-import { CATEGORIES_LIST } from '../data/mockFinanceData';
+import { CATEGORIES_LIST } from '../data/categories';
 import { formatMonthLabel, addMonths, diffInMonths } from '../data/dateUtils';
 import {
   CreditCard,
@@ -47,6 +47,9 @@ export const Debts: React.FC<DebtsProps> = ({
   partner1Name,
   partner2Name,
 }) => {
+  const today = new Date();
+  const currentMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
   // Modal de Nova Dívida Parcelada
   const [isAddDebtOpen, setIsAddDebtOpen] = useState(false);
   const [debtTitle, setDebtTitle] = useState('');
@@ -63,7 +66,7 @@ export const Debts: React.FC<DebtsProps> = ({
   const [billTitle, setBillTitle] = useState('');
   const [billAmount, setBillAmount] = useState('');
   const [billCategory, setBillCategory] = useState<Category>('IPTU');
-  const [billDueDate, setBillDueDate] = useState('15/10/2026');
+  const [billDueDate, setBillDueDate] = useState(() => new Date().toLocaleDateString('pt-BR'));
   const [billResponsible, setBillResponsible] = useState<Partner>('CONJUNTO');
 
   const formatBRL = (val: number) =>
@@ -228,9 +231,9 @@ export const Debts: React.FC<DebtsProps> = ({
           </button>
 
           <button
-            onClick={() => onSelectMonth('2026-10')}
+            onClick={() => onSelectMonth(currentMonthKey)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              selectedMonth === '2026-10'
+              selectedMonth === currentMonthKey
                 ? 'bg-brand-800 text-white'
                 : 'bg-white text-slate-700 hover:bg-slate-50'
             }`}
