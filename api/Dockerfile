@@ -13,7 +13,7 @@ COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
 RUN npm run build \
     && npm prune --omit=dev --no-audit \
-    && npm uninstall prisma --no-save --ignore-scripts --no-audit \
+    && rm -rf node_modules/prisma node_modules/@prisma/config node_modules/deepmerge-ts node_modules/effect \
     && test ! -d node_modules/prisma
 
 FROM dependencies AS migrator
